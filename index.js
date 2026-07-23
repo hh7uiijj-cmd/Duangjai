@@ -14,6 +14,7 @@ import {
   getPhoto,
   deletePhoto,
 } from './db.js';
+import { translateDocument } from './translate.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const UPLOAD_DIR = path.join(__dirname, 'uploads');
@@ -88,6 +89,19 @@ app.delete('/api/photos/:id', (req, res) => {
     deletePhoto(req.params.id);
   }
   res.json({ ok: true });
+});
+
+// ---------- แปลภาษาเอกสาร ----------
+app.post('/api/translate', async (req, res) => {
+  const { text, source = 'en', target = 'th' } = req.body || {};
+  if (!text || !text.trim()) return res.status(400).json({ error: 'text จำเป็นต้องมี' });
+  try {
+    const result = await translateDocument(text, source, target);
+    res.json(result);
+  } catch (e) {
+    console.error('translate error:', e);
+    res.status(502).json({ error: 'แปลไม่สำเร็จ ลองใหม่อีกครั้ง (บริการแปลฟรีอาจไม่พร้อมใช้งานชั่วคราว)' });
+  }
 });
 
 const PORT = process.env.PORT || 3000;
