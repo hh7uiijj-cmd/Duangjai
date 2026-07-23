@@ -16,6 +16,8 @@
     <button id="btn-add-reminder" class="quick-btn">➕ เพิ่มการบ้าน</button>
     <label class="quick-btn" for="photo-input">📷 อัปโหลดรูป</label>
     <input id="photo-input" type="file" accept="image/*" hidden>
+    <label class="quick-btn" for="scan-input">🧾 สแกนเอกสาร</label>
+    <input id="scan-input" type="file" accept="image/*" capture="environment" hidden>
   </div>
 
   <section id="reminder-form" class="card form-card hidden">
@@ -58,6 +60,7 @@
     <img id="lightbox-img" src="" alt="">
   </div>
 
+  <script src="/scanner.js"></script>
   <script src="/app.js"></script>
 </body>
 </html>

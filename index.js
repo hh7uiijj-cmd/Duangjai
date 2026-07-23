@@ -67,7 +67,8 @@ app.get('/api/photos', (_req, res) => {
 
 app.post('/api/photos', upload.single('photo'), (req, res) => {
   if (!req.file) return res.status(400).json({ error: 'ไม่พบไฟล์รูป' });
-  addPhoto(req.file.filename);
+  const kind = req.body?.kind === 'scan' ? 'scan' : 'photo';
+  addPhoto(req.file.filename, kind);
   res.status(201).json({ ok: true });
 });
 

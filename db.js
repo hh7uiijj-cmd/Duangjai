@@ -14,9 +14,15 @@ db.exec(`
   CREATE TABLE IF NOT EXISTS photos (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     filename TEXT NOT NULL,
-    uploaded_at TEXT NOT NULL
+    uploaded_at TEXT NOT NULL,
+    kind TEXT NOT NULL DEFAULT 'photo'
   );
 `);
+
+const photoColumns = db.prepare("PRAGMA table_info(photos)").all().map((c) => c.name);
+if (!photoColumns.includes('kind')) {
+  db.exec("ALTER TABLE photos ADD COLUMN kind TEXT NOT NULL DEFAULT 'photo'");
+}
 
 export function addReminder(text, dueAt) {
   db.prepare('INSERT INTO reminders (text, due_at, done, created_at) VALUES (?, ?, 0, ?)')
@@ -38,9 +44,9 @@ export function deleteReminder(id) {
   db.prepare('DELETE FROM reminders WHERE id = ?').run(id);
 }
 
-export function addPhoto(filename) {
-  db.prepare('INSERT INTO photos (filename, uploaded_at) VALUES (?, ?)')
-    .run(filename, new Date().toISOString());
+export function addPhoto(filename, kind = 'photo') {
+  db.prepare('INSERT INTO photos (filename, uploaded_at, kind) VALUES (?, ?, ?)')
+    .run(filename, new Date().toISOString(), kind);
 }
 
 export function listPhotos() {
