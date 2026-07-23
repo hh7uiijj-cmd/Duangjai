@@ -2,6 +2,7 @@ const reminderForm = document.getElementById('reminder-form');
 const formEl = document.getElementById('form-reminder');
 const textInput = document.getElementById('reminder-text');
 const dueInput = document.getElementById('reminder-due');
+const attachmentInput = document.getElementById('reminder-attachment');
 const pendingListEl = document.getElementById('pending-list');
 const pendingEmptyEl = document.getElementById('pending-empty');
 const portfolioGrid = document.getElementById('portfolio-grid');
@@ -38,11 +39,16 @@ document.getElementById('cancel-reminder').addEventListener('click', () => {
 
 formEl.addEventListener('submit', async (e) => {
   e.preventDefault();
-  await fetch('/api/reminders', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ text: textInput.value, dueAt: new Date(dueInput.value).toISOString() }),
-  });
+  const body = new FormData();
+  body.append('text', textInput.value);
+  body.append('dueAt', new Date(dueInput.value).toISOString());
+  if (attachmentInput.files[0]) body.append('attachment', attachmentInput.files[0]);
+  const res = await fetch('/api/reminders', { method: 'POST', body });
+  if (!res.ok) {
+    const json = await res.json().catch(() => ({}));
+    alert(json.error || 'บันทึกไม่สำเร็จ');
+    return;
+  }
   formEl.reset();
   reminderForm.classList.add('hidden');
   loadPending();
@@ -63,9 +69,10 @@ async function loadPending() {
       <div>
         <div class="item-text">${escapeHtml(item.text)}</div>
         <div class="item-time">⏰ ${formatTime(item.due_at)}</div>
+        ${item.attachment_filename ? `<a class="attachment-chip" href="/uploads/${item.attachment_filename}" target="_blank" rel="noopener">${fileIcon(item.attachment_mimetype)} ${escapeHtml(item.attachment_name || 'ไฟล์แนบ')}</a>` : ''}
       </div>
       <div class="item-actions">
-        <button class="icon-btn" data-submit="${item.id}" title="ส่งงานพร้อมรูป">📎</button>
+        <button class="icon-btn" data-submit="${item.id}" title="ส่งงานพร้อมไฟล์">📎</button>
         <button class="icon-btn" data-done="${item.id}" title="ทำเครื่องหมายเสร็จ">✅</button>
         <button class="icon-btn" data-del="${item.id}" title="ลบ">🗑</button>
       </div>
@@ -114,8 +121,11 @@ async function loadPortfolio() {
   for (const item of items) {
     const div = document.createElement('div');
     div.className = 'photo-thumb portfolio-card';
+    const isImage = item.photo_mimetype && item.photo_mimetype.startsWith('image/');
     div.innerHTML = item.photo_filename
-      ? `<img src="/uploads/${item.photo_filename}" data-full="/uploads/${item.photo_filename}">`
+      ? (isImage
+          ? `<img src="/uploads/${item.photo_filename}" data-full="/uploads/${item.photo_filename}">`
+          : `<a class="file-card" href="/uploads/${item.photo_filename}" target="_blank" rel="noopener"><div class="file-icon">${fileIcon(item.photo_mimetype)}</div><div class="file-name">${escapeHtml(item.photo_name || 'ไฟล์แนบ')}</div></a>`)
       : `<div class="no-photo-tile">✅</div>`;
     div.innerHTML += `
       <div class="portfolio-caption">${escapeHtml(item.text)}</div>
@@ -173,11 +183,15 @@ async function loadPhotos() {
   photoEmpty.classList.toggle('hidden', items.length > 0);
   for (const p of items) {
     const div = document.createElement('div');
+    const isImage = p.mimetype && p.mimetype.startsWith('image/');
     div.className = 'photo-thumb';
-    div.innerHTML = `
-      <img src="/uploads/${p.filename}" data-full="/uploads/${p.filename}">
+    div.innerHTML = isImage
+      ? `<img src="/uploads/${p.filename}" data-full="/uploads/${p.filename}">`
+      : `<a class="file-card" href="/uploads/${p.filename}" target="_blank" rel="noopener"><div class="file-icon">${fileIcon(p.mimetype)}</div><div class="file-name">${escapeHtml(p.original_name || p.filename)}</div></a>`;
+    div.innerHTML += `
       ${p.kind === 'scan' ? '<span class="scan-badge">🧾 สแกน</span>' : ''}
       ${p.kind === 'work' ? '<span class="scan-badge work-badge">🏆 ผลงาน</span>' : ''}
+      ${p.kind === 'attachment' ? '<span class="scan-badge attach-badge">📎 แนบ</span>' : ''}
       <button class="del-photo" data-del-photo="${p.id}">✕</button>
     `;
     photoGrid.appendChild(div);
@@ -198,6 +212,17 @@ lightbox.addEventListener('click', () => lightbox.classList.add('hidden'));
 
 function formatTime(iso) {
   return new Date(iso).toLocaleString('th-TH', { dateStyle: 'medium', timeStyle: 'short' });
+}
+
+function fileIcon(mimetype) {
+  if (!mimetype) return '📄';
+  if (mimetype.startsWith('image/')) return '🖼';
+  if (mimetype === 'application/pdf') return '📕';
+  if (mimetype.includes('word')) return '📝';
+  if (mimetype.includes('presentation') || mimetype.includes('powerpoint')) return '📊';
+  if (mimetype.includes('sheet') || mimetype.includes('excel')) return '📈';
+  if (mimetype === 'text/plain') return '📃';
+  return '📄';
 }
 
 function escapeHtml(s) {

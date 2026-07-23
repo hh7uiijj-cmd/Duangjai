@@ -14,8 +14,8 @@
 
   <div class="quickbar">
     <button id="btn-add-reminder" class="quick-btn">➕ เพิ่มการบ้าน</button>
-    <label class="quick-btn" for="photo-input">📷 อัปโหลดรูป</label>
-    <input id="photo-input" type="file" accept="image/*" hidden>
+    <label class="quick-btn" for="photo-input">📁 อัปโหลดไฟล์</label>
+    <input id="photo-input" type="file" accept="image/*,.pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.txt" hidden>
     <label class="quick-btn" for="scan-input">🧾 สแกนเอกสาร</label>
     <input id="scan-input" type="file" accept="image/*" capture="environment" hidden>
     <label class="quick-btn" for="translate-input">🌐 แปลเอกสาร</label>
@@ -31,6 +31,9 @@
       <label>วันเวลาที่ต้องเตือน
         <input type="datetime-local" id="reminder-due" required>
       </label>
+      <label>ไฟล์แนบ (ไม่บังคับ) เช่น ใบงาน/เอกสาร
+        <input type="file" id="reminder-attachment" accept="image/*,.pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.txt">
+      </label>
       <div class="form-actions">
         <button type="submit" class="primary-btn">✅ บันทึก</button>
         <button type="button" id="cancel-reminder" class="ghost-btn">ยกเลิก</button>
@@ -41,7 +44,7 @@
   <nav class="tabs">
     <button class="tab-btn active" data-tab="pending">📤 ต้องส่ง</button>
     <button class="tab-btn" data-tab="portfolio">🏆 ผลงาน</button>
-    <button class="tab-btn" data-tab="photos">🖼 รูปทั้งหมด</button>
+    <button class="tab-btn" data-tab="photos">📁 ไฟล์ทั้งหมด</button>
   </nav>
 
   <main>
@@ -58,9 +61,9 @@
     </section>
 
     <section id="tab-photos" class="tab-panel card hidden">
-      <h2>🖼 รูปที่ฝากไว้</h2>
+      <h2>📁 ไฟล์ที่ฝากไว้</h2>
       <div id="photo-grid" class="photo-grid"></div>
-      <p id="photo-empty" class="empty hidden">ยังไม่มีรูปที่ฝากไว้</p>
+      <p id="photo-empty" class="empty hidden">ยังไม่มีไฟล์ที่ฝากไว้</p>
     </section>
   </main>
 
