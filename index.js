@@ -80,7 +80,17 @@ const HELP = `📌 วิธีใช้
 📋 จัดการรายการ
 • พิมพ์ "การบ้าน" = ดูรายการทั้งหมด
 • พิมพ์ "เสร็จ 1" = ทำเครื่องหมายเสร็จ
-• พิมพ์ "ช่วย" = ดูเมนูนี้`;
+• พิมพ์ "ช่วย" หรือ "เมนู" = ดูเมนูนี้`;
+
+// ---------- ปุ่มลัดคำสั่ง (Quick Reply) ----------
+const QUICK_REPLY = {
+  items: [
+    { type: 'action', action: { type: 'message', label: '📋 การบ้าน', text: 'การบ้าน' } },
+    { type: 'action', action: { type: 'message', label: '📷 ดูรูป', text: 'รูป' } },
+    { type: 'action', action: { type: 'message', label: '📝 ตั้งเตือน', text: 'เตือน ' } },
+    { type: 'action', action: { type: 'message', label: '❓ ช่วยเหลือ', text: 'ช่วย' } },
+  ],
+};
 
 // ---------- Webhook ----------
 app.post('/webhook', middleware(lineConfig), async (req, res) => {
@@ -124,7 +134,7 @@ async function handle(event) {
   const reply = (text) =>
     client.replyMessage({
       replyToken: event.replyToken,
-      messages: [{ type: 'text', text }],
+      messages: [{ type: 'text', text, quickReply: QUICK_REPLY }],
     });
 
   // รับรูป
@@ -136,6 +146,11 @@ async function handle(event) {
   if (event.message.type !== 'text') return;
   const t = event.message.text.trim();
 
+  // เมนูปุ่มลัด
+  if (t === 'เมนู' || t.toLowerCase() === 'menu') {
+    return reply(HELP);
+  }
+
   // ดูรูป
   if (t === 'รูป') {
     const r = await sheet('lastPhotos');
@@ -146,6 +161,7 @@ async function handle(event) {
       originalContentUrl: `https://api-data.line.me/v2/bot/message/${x.messageId}/content`,
       previewImageUrl: `https://api-data.line.me/v2/bot/message/${x.messageId}/content`,
     }));
+    msgs[msgs.length - 1].quickReply = QUICK_REPLY;
     return client.replyMessage({ replyToken: event.replyToken, messages: msgs });
   }
 
