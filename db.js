@@ -11,7 +11,8 @@ db.exec(`
     created_at TEXT NOT NULL,
     done_at TEXT,
     photo_id INTEGER,
-    attachment_id INTEGER
+    attachment_id INTEGER,
+    subject TEXT
   );
 
   CREATE TABLE IF NOT EXISTS photos (
@@ -20,7 +21,8 @@ db.exec(`
     uploaded_at TEXT NOT NULL,
     kind TEXT NOT NULL DEFAULT 'photo',
     mimetype TEXT,
-    original_name TEXT
+    original_name TEXT,
+    subject TEXT
   );
 `);
 
@@ -32,13 +34,16 @@ function ensureColumn(table, column, ddl) {
 ensureColumn('photos', 'kind', "kind TEXT NOT NULL DEFAULT 'photo'");
 ensureColumn('photos', 'mimetype', 'mimetype TEXT');
 ensureColumn('photos', 'original_name', 'original_name TEXT');
+ensureColumn('photos', 'subject', 'subject TEXT');
 ensureColumn('reminders', 'done_at', 'done_at TEXT');
 ensureColumn('reminders', 'photo_id', 'photo_id INTEGER');
 ensureColumn('reminders', 'attachment_id', 'attachment_id INTEGER');
+ensureColumn('reminders', 'subject', 'subject TEXT');
 
-export function addReminder(text, dueAt, attachmentId = null) {
-  db.prepare('INSERT INTO reminders (text, due_at, done, created_at, attachment_id) VALUES (?, ?, 0, ?, ?)')
-    .run(text, dueAt, new Date().toISOString(), attachmentId);
+export function addReminder(text, dueAt, attachmentId = null, subject = null) {
+  db.prepare(
+    'INSERT INTO reminders (text, due_at, done, created_at, attachment_id, subject) VALUES (?, ?, 0, ?, ?, ?)'
+  ).run(text, dueAt, new Date().toISOString(), attachmentId, subject || null);
 }
 
 // งานที่ต้องส่ง (ยังไม่เสร็จ) พร้อมไฟล์แนบ (ถ้ามี)
@@ -72,10 +77,10 @@ export function deleteReminder(id) {
   db.prepare('DELETE FROM reminders WHERE id = ?').run(id);
 }
 
-export function addPhoto(filename, kind = 'photo', mimetype = null, originalName = null) {
+export function addPhoto(filename, kind = 'photo', mimetype = null, originalName = null, subject = null) {
   const info = db.prepare(
-    'INSERT INTO photos (filename, uploaded_at, kind, mimetype, original_name) VALUES (?, ?, ?, ?, ?)'
-  ).run(filename, new Date().toISOString(), kind, mimetype, originalName);
+    'INSERT INTO photos (filename, uploaded_at, kind, mimetype, original_name, subject) VALUES (?, ?, ?, ?, ?, ?)'
+  ).run(filename, new Date().toISOString(), kind, mimetype, originalName, subject || null);
   return Number(info.lastInsertRowid);
 }
 
@@ -89,4 +94,14 @@ export function getPhoto(id) {
 
 export function deletePhoto(id) {
   db.prepare('DELETE FROM photos WHERE id = ?').run(id);
+}
+
+// รายชื่อวิชาที่เคยพิมพ์ไว้ (จากทั้งงานและไฟล์) ใช้ทำ autocomplete
+export function listSubjects() {
+  const rows = db.prepare(`
+    SELECT subject FROM reminders WHERE subject IS NOT NULL AND subject != ''
+    UNION
+    SELECT subject FROM photos WHERE subject IS NOT NULL AND subject != ''
+  `).all();
+  return rows.map((r) => r.subject).sort((a, b) => a.localeCompare(b, 'th'));
 }

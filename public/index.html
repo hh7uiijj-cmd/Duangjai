@@ -31,6 +31,9 @@
       <label>วันเวลาที่ต้องเตือน
         <input type="datetime-local" id="reminder-due" required>
       </label>
+      <label>วิชา (ไม่บังคับ)
+        <input type="text" id="reminder-subject" list="subject-datalist" placeholder="เช่น คณิตศาสตร์">
+      </label>
       <label>ไฟล์แนบ (ไม่บังคับ) เช่น ใบงาน/เอกสาร
         <input type="file" id="reminder-attachment" accept="image/*,.pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.txt">
       </label>
@@ -49,19 +52,28 @@
 
   <main>
     <section id="tab-pending" class="tab-panel card">
-      <h2>📤 งานที่ต้องส่ง</h2>
+      <div class="card-head">
+        <h2>📤 งานที่ต้องส่ง</h2>
+        <select id="pending-subject-filter" class="subject-filter"><option value="">ทุกวิชา</option></select>
+      </div>
       <ul id="pending-list" class="list"></ul>
       <p id="pending-empty" class="empty hidden">ไม่มีงานค้างอยู่ 🎉</p>
     </section>
 
     <section id="tab-portfolio" class="tab-panel card hidden">
-      <h2>🏆 ผลงานที่เสร็จแล้ว</h2>
+      <div class="card-head">
+        <h2>🏆 ผลงานที่เสร็จแล้ว</h2>
+        <select id="portfolio-subject-filter" class="subject-filter"><option value="">ทุกวิชา</option></select>
+      </div>
       <div id="portfolio-grid" class="photo-grid"></div>
       <p id="portfolio-empty" class="empty hidden">ยังไม่มีผลงานที่เสร็จเลย</p>
     </section>
 
     <section id="tab-photos" class="tab-panel card hidden">
-      <h2>📁 ไฟล์ที่ฝากไว้</h2>
+      <div class="card-head">
+        <h2>📁 ไฟล์ที่ฝากไว้</h2>
+        <select id="photo-subject-filter" class="subject-filter"><option value="">ทุกวิชา</option></select>
+      </div>
       <div id="photo-grid" class="photo-grid"></div>
       <p id="photo-empty" class="empty hidden">ยังไม่มีไฟล์ที่ฝากไว้</p>
     </section>
@@ -71,7 +83,9 @@
     <img id="lightbox-img" src="" alt="">
   </div>
 
-  <input id="submit-work-input" type="file" accept="image/*" hidden>
+  <datalist id="subject-datalist"></datalist>
+
+  <input id="submit-work-input" type="file" accept="image/*,.pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.txt" hidden>
 
   <script src="/scanner.js"></script>
   <script src="/translate.js"></script>

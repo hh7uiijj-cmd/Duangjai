@@ -13,6 +13,7 @@ import {
   listPhotos,
   getPhoto,
   deletePhoto,
+  listSubjects,
 } from './db.js';
 import { translateDocument } from './translate.js';
 
@@ -62,15 +63,15 @@ app.get('/api/reminders/portfolio', (_req, res) => {
   res.json(listPortfolio());
 });
 
-// เพิ่มงานใหม่ — แนบไฟล์ประกอบได้ (ไม่บังคับ) เช่น ใบงาน/เอกสารที่ได้รับมา
+// เพิ่มงานใหม่ — แนบไฟล์ประกอบได้ (ไม่บังคับ) เช่น ใบงาน/เอกสารที่ได้รับมา และระบุวิชาได้
 app.post('/api/reminders', upload.single('attachment'), (req, res) => {
-  const { text, dueAt } = req.body || {};
+  const { text, dueAt, subject } = req.body || {};
   if (!text || !dueAt) return res.status(400).json({ error: 'text และ dueAt จำเป็นต้องมี' });
   let attachmentId = null;
   if (req.file) {
-    attachmentId = addPhoto(req.file.filename, 'attachment', req.file.mimetype, req.file.originalname);
+    attachmentId = addPhoto(req.file.filename, 'attachment', req.file.mimetype, req.file.originalname, subject);
   }
-  addReminder(text, dueAt, attachmentId);
+  addReminder(text, dueAt, attachmentId, subject);
   res.status(201).json({ ok: true });
 });
 
@@ -97,8 +98,12 @@ app.get('/api/photos', (_req, res) => {
 app.post('/api/photos', upload.single('photo'), (req, res) => {
   if (!req.file) return res.status(400).json({ error: 'ไม่พบไฟล์' });
   const kind = req.body?.kind === 'scan' ? 'scan' : 'photo';
-  addPhoto(req.file.filename, kind, req.file.mimetype, req.file.originalname);
+  addPhoto(req.file.filename, kind, req.file.mimetype, req.file.originalname, req.body?.subject);
   res.status(201).json({ ok: true });
+});
+
+app.get('/api/subjects', (_req, res) => {
+  res.json(listSubjects());
 });
 
 app.delete('/api/photos/:id', (req, res) => {
