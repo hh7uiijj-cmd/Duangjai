@@ -172,6 +172,23 @@ main, .form-card, .tabs {
   pointer-events: none;
 }
 .photo-thumb .work-badge { background: rgba(230, 160, 30, 0.9); }
+.photo-thumb .attach-badge { background: rgba(80, 170, 120, 0.9); }
+
+.file-card {
+  width: 100%; height: 100%; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 6px; padding: 8px;
+  background: var(--bg); text-decoration: none; color: var(--text);
+}
+.file-icon { font-size: 32px; }
+.file-name {
+  font-size: 11px; text-align: center; word-break: break-word;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+
+.attachment-chip {
+  display: inline-block; margin-top: 4px; font-size: 12px; font-weight: 600;
+  color: var(--accent); text-decoration: none; background: var(--card-bg); padding: 3px 8px; border-radius: 8px;
+}
 
 .portfolio-card { display: flex; flex-direction: column; }
 .no-photo-tile {
