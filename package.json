@@ -1,16 +1,16 @@
 {
-  "name": "huso-line-bot",
+  "name": "duangjai-webapp",
   "version": "1.0.0",
   "type": "module",
   "main": "index.js",
+  "engines": {
+    "node": ">=22.5.0"
+  },
   "scripts": {
-    "start": "node index.js",
-    "setup-richmenu": "node scripts/setup-richmenu.js"
+    "start": "node index.js"
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "^0.30.0",
-    "@line/bot-sdk": "^9.5.0",
-    "dotenv": "^16.4.5",
-    "express": "^4.21.0"
+    "express": "^4.21.0",
+    "multer": "^1.4.5-lts.1"
   }
 }

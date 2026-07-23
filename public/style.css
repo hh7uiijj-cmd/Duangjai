@@ -1,0 +1,154 @@
+:root {
+  --accent: #6D5BFF;
+  --accent-light: #B79CFF;
+  --bg: #F4F2FF;
+  --card-bg: #FFFFFF;
+  --text: #2E2350;
+  --muted: #8B7CFF;
+  --danger: #E5484D;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #17132B;
+    --card-bg: #241D42;
+    --text: #EDEAFF;
+    --muted: #B7A9FF;
+  }
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: 'Segoe UI', 'Noto Sans Thai', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  padding-bottom: 40px;
+}
+
+.topbar {
+  background: linear-gradient(135deg, var(--accent), var(--accent-light));
+  color: white;
+  padding: 28px 20px 20px;
+  text-align: center;
+  border-radius: 0 0 24px 24px;
+}
+.topbar h1 { margin: 0; font-size: 28px; }
+.topbar p { margin: 4px 0 0; opacity: 0.9; }
+
+.quickbar {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin: -18px auto 20px;
+  max-width: 600px;
+  padding: 0 16px;
+}
+
+.quick-btn {
+  background: var(--card-bg);
+  color: var(--accent);
+  border: none;
+  border-radius: 16px;
+  padding: 14px 20px;
+  font-size: 15px;
+  font-weight: 700;
+  box-shadow: 0 6px 16px rgba(109, 91, 255, 0.25);
+  cursor: pointer;
+  text-align: center;
+  flex: 1;
+  min-width: 140px;
+}
+.quick-btn:active { transform: scale(0.97); }
+
+main, .form-card {
+  max-width: 600px;
+  margin: 0 auto;
+  padding: 0 16px;
+}
+
+.card {
+  background: var(--card-bg);
+  border-radius: 20px;
+  padding: 20px;
+  margin-bottom: 20px;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+}
+.card h2 { margin: 0 0 14px; font-size: 19px; }
+.card-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+.card-head h2 { margin: 0; }
+
+.toggle { font-size: 13px; color: var(--muted); display: flex; align-items: center; gap: 6px; cursor: pointer; }
+
+.form-card form { display: flex; flex-direction: column; gap: 14px; }
+.form-card label { display: flex; flex-direction: column; gap: 6px; font-size: 14px; color: var(--muted); font-weight: 600; }
+.form-card input {
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid #ddd;
+  font-size: 15px;
+  font-family: inherit;
+  color: var(--text);
+  background: var(--bg);
+}
+.form-actions { display: flex; gap: 10px; }
+.primary-btn, .ghost-btn {
+  border: none;
+  border-radius: 10px;
+  padding: 10px 18px;
+  font-weight: 700;
+  cursor: pointer;
+  font-size: 14px;
+}
+.primary-btn { background: var(--accent); color: white; }
+.ghost-btn { background: transparent; color: var(--muted); }
+
+.hidden { display: none !important; }
+
+.list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.list-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--bg);
+}
+.list-item.overdue { border: 1px solid var(--danger); }
+.list-item.done { opacity: 0.55; text-decoration: line-through; }
+.item-text { font-weight: 600; font-size: 15px; }
+.item-time { font-size: 12px; color: var(--muted); margin-top: 2px; }
+.item-actions { display: flex; gap: 6px; flex-shrink: 0; }
+.icon-btn {
+  border: none;
+  background: white;
+  border-radius: 8px;
+  width: 34px;
+  height: 34px;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.photo-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+  gap: 10px;
+}
+.photo-thumb { position: relative; border-radius: 12px; overflow: hidden; aspect-ratio: 1; }
+.photo-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; cursor: pointer; }
+.photo-thumb .del-photo {
+  position: absolute; top: 4px; right: 4px;
+  background: rgba(0,0,0,0.55); color: white;
+  border: none; border-radius: 8px; width: 26px; height: 26px; font-size: 13px; cursor: pointer;
+}
+
+.empty { color: var(--muted); font-size: 14px; text-align: center; margin: 10px 0 0; }
+
+.lightbox {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.85);
+  display: flex; align-items: center; justify-content: center; padding: 20px; z-index: 50;
+}
+.lightbox img { max-width: 100%; max-height: 100%; border-radius: 10px; }
