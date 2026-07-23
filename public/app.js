@@ -10,6 +10,7 @@ const photoGrid = document.getElementById('photo-grid');
 const photoEmpty = document.getElementById('photo-empty');
 const photoInput = document.getElementById('photo-input');
 const scanInput = document.getElementById('scan-input');
+const translateInput = document.getElementById('translate-input');
 const submitWorkInput = document.getElementById('submit-work-input');
 const lightbox = document.getElementById('lightbox');
 const lightboxImg = document.getElementById('lightbox-img');
@@ -156,6 +157,13 @@ scanInput.addEventListener('change', async () => {
   body.append('kind', 'scan');
   await fetch('/api/photos', { method: 'POST', body });
   loadPhotos();
+});
+
+translateInput.addEventListener('change', async () => {
+  const file = translateInput.files[0];
+  translateInput.value = '';
+  if (!file) return;
+  await DocTranslator.open(file);
 });
 
 async function loadPhotos() {
