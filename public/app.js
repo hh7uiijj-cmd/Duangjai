@@ -276,6 +276,7 @@ function renderPhotos() {
       ${p.kind === 'scan' ? '<span class="scan-badge">🧾 สแกน</span>' : ''}
       ${p.kind === 'work' ? '<span class="scan-badge work-badge">🏆 ผลงาน</span>' : ''}
       ${p.kind === 'attachment' ? '<span class="scan-badge attach-badge">📎 แนบ</span>' : ''}
+      ${isImage ? `<button class="translate-photo-btn" data-translate-photo="${p.filename}" title="แปลภาษาไฟล์นี้">🌐</button>` : ''}
       <button class="del-photo" data-del-photo="${p.id}">✕</button>
     `;
     photoGrid.appendChild(div);
@@ -286,6 +287,9 @@ photoGrid.addEventListener('click', async (e) => {
   if (e.target.dataset.delPhoto) {
     await fetch(`/api/photos/${e.target.dataset.delPhoto}`, { method: 'DELETE' });
     loadPhotos();
+  } else if (e.target.dataset.translatePhoto) {
+    const blob = await fetch(`/uploads/${e.target.dataset.translatePhoto}`).then((r) => r.blob());
+    await DocTranslator.open(blob);
   } else if (e.target.dataset.full) {
     lightboxImg.src = e.target.dataset.full;
     lightbox.classList.remove('hidden');
