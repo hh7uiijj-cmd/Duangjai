@@ -2,16 +2,29 @@ const reminderForm = document.getElementById('reminder-form');
 const formEl = document.getElementById('form-reminder');
 const textInput = document.getElementById('reminder-text');
 const dueInput = document.getElementById('reminder-due');
-const listEl = document.getElementById('reminder-list');
-const emptyEl = document.getElementById('reminder-empty');
-const showDoneCheckbox = document.getElementById('show-done');
+const pendingListEl = document.getElementById('pending-list');
+const pendingEmptyEl = document.getElementById('pending-empty');
+const portfolioGrid = document.getElementById('portfolio-grid');
+const portfolioEmpty = document.getElementById('portfolio-empty');
 const photoGrid = document.getElementById('photo-grid');
 const photoEmpty = document.getElementById('photo-empty');
 const photoInput = document.getElementById('photo-input');
 const scanInput = document.getElementById('scan-input');
+const submitWorkInput = document.getElementById('submit-work-input');
 const lightbox = document.getElementById('lightbox');
 const lightboxImg = document.getElementById('lightbox-img');
 
+// ---------- แท็บ ----------
+document.querySelectorAll('.tab-btn').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
+    document.querySelectorAll('.tab-panel').forEach((p) => p.classList.add('hidden'));
+    btn.classList.add('active');
+    document.getElementById(`tab-${btn.dataset.tab}`).classList.remove('hidden');
+  });
+});
+
+// ---------- ฟอร์มเพิ่มงาน ----------
 document.getElementById('btn-add-reminder').addEventListener('click', () => {
   reminderForm.classList.toggle('hidden');
   if (!reminderForm.classList.contains('hidden')) textInput.focus();
@@ -31,47 +44,97 @@ formEl.addEventListener('submit', async (e) => {
   });
   formEl.reset();
   reminderForm.classList.add('hidden');
-  loadReminders();
+  loadPending();
 });
 
-showDoneCheckbox.addEventListener('change', loadReminders);
-
-async function loadReminders() {
-  const res = await fetch(`/api/reminders?all=${showDoneCheckbox.checked}`);
+// ---------- งานที่ต้องส่ง ----------
+async function loadPending() {
+  const res = await fetch('/api/reminders/pending');
   const items = await res.json();
-  listEl.innerHTML = '';
-  emptyEl.classList.toggle('hidden', items.length > 0);
+  pendingListEl.innerHTML = '';
+  pendingEmptyEl.classList.toggle('hidden', items.length > 0);
   const now = Date.now();
   for (const item of items) {
     const li = document.createElement('li');
-    const overdue = !item.done && new Date(item.due_at).getTime() < now;
-    li.className = `list-item${overdue ? ' overdue' : ''}${item.done ? ' done' : ''}`;
+    const overdue = new Date(item.due_at).getTime() < now;
+    li.className = `list-item${overdue ? ' overdue' : ''}`;
     li.innerHTML = `
       <div>
         <div class="item-text">${escapeHtml(item.text)}</div>
         <div class="item-time">⏰ ${formatTime(item.due_at)}</div>
       </div>
       <div class="item-actions">
-        ${item.done ? '' : `<button class="icon-btn" data-done="${item.id}">✅</button>`}
-        <button class="icon-btn" data-del="${item.id}">🗑</button>
+        <button class="icon-btn" data-submit="${item.id}" title="ส่งงานพร้อมรูป">📎</button>
+        <button class="icon-btn" data-done="${item.id}" title="ทำเครื่องหมายเสร็จ">✅</button>
+        <button class="icon-btn" data-del="${item.id}" title="ลบ">🗑</button>
       </div>
     `;
-    listEl.appendChild(li);
+    pendingListEl.appendChild(li);
   }
 }
 
-listEl.addEventListener('click', async (e) => {
+let pendingSubmitId = null;
+
+pendingListEl.addEventListener('click', async (e) => {
   const doneId = e.target.dataset.done;
   const delId = e.target.dataset.del;
+  const submitId = e.target.dataset.submit;
   if (doneId) {
     await fetch(`/api/reminders/${doneId}/done`, { method: 'POST' });
-    loadReminders();
+    loadPending();
+    loadPortfolio();
   } else if (delId) {
     await fetch(`/api/reminders/${delId}`, { method: 'DELETE' });
-    loadReminders();
+    loadPending();
+  } else if (submitId) {
+    pendingSubmitId = submitId;
+    submitWorkInput.value = '';
+    submitWorkInput.click();
   }
 });
 
+submitWorkInput.addEventListener('change', async () => {
+  const file = submitWorkInput.files[0];
+  if (!file || !pendingSubmitId) return;
+  const body = new FormData();
+  body.append('photo', file);
+  await fetch(`/api/reminders/${pendingSubmitId}/done`, { method: 'POST', body });
+  pendingSubmitId = null;
+  loadPending();
+  loadPortfolio();
+});
+
+// ---------- ผลงานที่เสร็จแล้ว ----------
+async function loadPortfolio() {
+  const res = await fetch('/api/reminders/portfolio');
+  const items = await res.json();
+  portfolioGrid.innerHTML = '';
+  portfolioEmpty.classList.toggle('hidden', items.length > 0);
+  for (const item of items) {
+    const div = document.createElement('div');
+    div.className = 'photo-thumb portfolio-card';
+    div.innerHTML = item.photo_filename
+      ? `<img src="/uploads/${item.photo_filename}" data-full="/uploads/${item.photo_filename}">`
+      : `<div class="no-photo-tile">✅</div>`;
+    div.innerHTML += `
+      <div class="portfolio-caption">${escapeHtml(item.text)}</div>
+      <button class="del-photo" data-del-reminder="${item.id}">✕</button>
+    `;
+    portfolioGrid.appendChild(div);
+  }
+}
+
+portfolioGrid.addEventListener('click', async (e) => {
+  if (e.target.dataset.delReminder) {
+    await fetch(`/api/reminders/${e.target.dataset.delReminder}`, { method: 'DELETE' });
+    loadPortfolio();
+  } else if (e.target.dataset.full) {
+    lightboxImg.src = e.target.dataset.full;
+    lightbox.classList.remove('hidden');
+  }
+});
+
+// ---------- รูปทั้งหมด ----------
 photoInput.addEventListener('change', async () => {
   const file = photoInput.files[0];
   if (!file) return;
@@ -106,6 +169,7 @@ async function loadPhotos() {
     div.innerHTML = `
       <img src="/uploads/${p.filename}" data-full="/uploads/${p.filename}">
       ${p.kind === 'scan' ? '<span class="scan-badge">🧾 สแกน</span>' : ''}
+      ${p.kind === 'work' ? '<span class="scan-badge work-badge">🏆 ผลงาน</span>' : ''}
       <button class="del-photo" data-del-photo="${p.id}">✕</button>
     `;
     photoGrid.appendChild(div);
@@ -134,5 +198,6 @@ function escapeHtml(s) {
   return div.innerHTML;
 }
 
-loadReminders();
+loadPending();
+loadPortfolio();
 loadPhotos();

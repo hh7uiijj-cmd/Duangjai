@@ -36,20 +36,26 @@
     </form>
   </section>
 
+  <nav class="tabs">
+    <button class="tab-btn active" data-tab="pending">📤 ต้องส่ง</button>
+    <button class="tab-btn" data-tab="portfolio">🏆 ผลงาน</button>
+    <button class="tab-btn" data-tab="photos">🖼 รูปทั้งหมด</button>
+  </nav>
+
   <main>
-    <section class="card">
-      <div class="card-head">
-        <h2>📋 การบ้านที่ค้าง</h2>
-        <label class="toggle">
-          <input type="checkbox" id="show-done">
-          แสดงที่เสร็จแล้ว
-        </label>
-      </div>
-      <ul id="reminder-list" class="list"></ul>
-      <p id="reminder-empty" class="empty hidden">ไม่มีการบ้านค้างอยู่ 🎉</p>
+    <section id="tab-pending" class="tab-panel card">
+      <h2>📤 งานที่ต้องส่ง</h2>
+      <ul id="pending-list" class="list"></ul>
+      <p id="pending-empty" class="empty hidden">ไม่มีงานค้างอยู่ 🎉</p>
     </section>
 
-    <section class="card">
+    <section id="tab-portfolio" class="tab-panel card hidden">
+      <h2>🏆 ผลงานที่เสร็จแล้ว</h2>
+      <div id="portfolio-grid" class="photo-grid"></div>
+      <p id="portfolio-empty" class="empty hidden">ยังไม่มีผลงานที่เสร็จเลย</p>
+    </section>
+
+    <section id="tab-photos" class="tab-panel card hidden">
       <h2>🖼 รูปที่ฝากไว้</h2>
       <div id="photo-grid" class="photo-grid"></div>
       <p id="photo-empty" class="empty hidden">ยังไม่มีรูปที่ฝากไว้</p>
@@ -59,6 +65,8 @@
   <div id="lightbox" class="lightbox hidden">
     <img id="lightbox-img" src="" alt="">
   </div>
+
+  <input id="submit-work-input" type="file" accept="image/*" hidden>
 
   <script src="/scanner.js"></script>
   <script src="/app.js"></script>

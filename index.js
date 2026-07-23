@@ -5,7 +5,8 @@ import fs from 'fs';
 import { fileURLToPath } from 'url';
 import {
   addReminder,
-  listReminders,
+  listPending,
+  listPortfolio,
   markDone,
   deleteReminder,
   addPhoto,
@@ -37,10 +38,13 @@ const upload = multer({
   },
 });
 
-// ---------- การบ้าน / เตือน ----------
-app.get('/api/reminders', (req, res) => {
-  const includeDone = req.query.all === 'true';
-  res.json(listReminders({ includeDone }));
+// ---------- งานที่ต้องส่ง / ผลงานที่เสร็จแล้ว ----------
+app.get('/api/reminders/pending', (_req, res) => {
+  res.json(listPending());
+});
+
+app.get('/api/reminders/portfolio', (_req, res) => {
+  res.json(listPortfolio());
 });
 
 app.post('/api/reminders', (req, res) => {
@@ -50,8 +54,13 @@ app.post('/api/reminders', (req, res) => {
   res.status(201).json({ ok: true });
 });
 
-app.post('/api/reminders/:id/done', (req, res) => {
-  markDone(req.params.id);
+// ทำเครื่องหมายเสร็จ — แนบรูปผลงานได้ (ไม่บังคับ)
+app.post('/api/reminders/:id/done', upload.single('photo'), (req, res) => {
+  let photoId = null;
+  if (req.file) {
+    photoId = addPhoto(req.file.filename, 'work');
+  }
+  markDone(req.params.id, photoId);
   res.json({ ok: true });
 });
 
