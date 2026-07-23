@@ -67,20 +67,15 @@ function showTime(iso) {
     .toLocaleString('th-TH', { dateStyle: 'short', timeStyle: 'short' });
 }
 
-const HELP = `📌 วิธีใช้
+const HELP = `📌 คำสั่งที่ใช้ได้
 
-📷 ส่งรูปมา = ฝากรูปไว้
-• พิมพ์ "รูป" = ดูรูปที่ฝากไว้
+📷 รูป → ฝาก/ดูรูป
+📝 เตือน [เรื่อง] [เวลา] → ตั้งเตือน
+📋 การบ้าน → ดูรายการค้าง
+✅ เสร็จ [เลข] → ทำเครื่องหมายเสร็จ
+🏠 เมนู → ดูคำสั่งทั้งหมด (หน้านี้)
 
-📝 ตั้งเตือนการบ้าน
-• เตือน ส่งงาน 25/07/2569 16:30
-• เตือน ประชุม พรุ่งนี้ 9 โมง
-• เตือน อ่านหนังสือ 20:00
-
-📋 จัดการรายการ
-• พิมพ์ "การบ้าน" = ดูรายการทั้งหมด
-• พิมพ์ "เสร็จ 1" = ทำเครื่องหมายเสร็จ
-• พิมพ์ "ช่วย" หรือ "เมนู" = ดูเมนูนี้`;
+ตัวอย่าง: เตือน ส่งงาน พรุ่งนี้ 16:30`;
 
 // ---------- ปุ่มลัดคำสั่ง (Quick Reply) ----------
 const QUICK_REPLY = {
@@ -88,9 +83,25 @@ const QUICK_REPLY = {
     { type: 'action', action: { type: 'message', label: '📋 การบ้าน', text: 'การบ้าน' } },
     { type: 'action', action: { type: 'message', label: '📷 ดูรูป', text: 'รูป' } },
     { type: 'action', action: { type: 'message', label: '📝 ตั้งเตือน', text: 'เตือน ' } },
+    { type: 'action', action: { type: 'message', label: '✅ ทำเสร็จ', text: 'เสร็จ ' } },
     { type: 'action', action: { type: 'message', label: '❓ ช่วยเหลือ', text: 'ช่วย' } },
   ],
 };
+
+// ---------- คำสั่งพ้อง (พิมพ์แบบไหนก็ได้ผลเหมือนกัน) ----------
+const HOMEWORK_ALIASES = ['การบ้าน', 'รายการ', 'งาน', 'list', 'tasks', 'task'];
+const PHOTO_ALIASES = ['รูป', 'ดูรูป', 'photo', 'pic', 'picture'];
+const MENU_ALIASES = ['เมนู', 'menu', 'ช่วย', 'ช่วยเหลือ', 'help', '?'];
+const MYID_ALIASES = ['myid', 'ไอดี', 'id'];
+
+function normalize(t) {
+  const low = t.toLowerCase();
+  if (HOMEWORK_ALIASES.includes(t) || HOMEWORK_ALIASES.includes(low)) return 'การบ้าน';
+  if (PHOTO_ALIASES.includes(t) || PHOTO_ALIASES.includes(low)) return 'รูป';
+  if (MENU_ALIASES.includes(t) || MENU_ALIASES.includes(low)) return 'เมนู';
+  if (MYID_ALIASES.includes(t) || MYID_ALIASES.includes(low)) return 'myid';
+  return t;
+}
 
 // ---------- Webhook ----------
 app.post('/webhook', middleware(lineConfig), async (req, res) => {
@@ -144,10 +155,11 @@ async function handle(event) {
   }
 
   if (event.message.type !== 'text') return;
-  const t = event.message.text.trim();
+  const raw = event.message.text.trim();
+  const t = normalize(raw);
 
   // เมนูปุ่มลัด
-  if (t === 'เมนู' || t.toLowerCase() === 'menu') {
+  if (t === 'เมนู') {
     return reply(HELP);
   }
 
@@ -166,8 +178,8 @@ async function handle(event) {
   }
 
   // ตั้งเตือน
-  if (t.startsWith('เตือน')) {
-    const body = t.replace(/^เตือน\s*/, '');
+  if (/^(เตือน|remind)/i.test(raw)) {
+    const body = raw.replace(/^(เตือน|remind)\s*/i, '');
     if (!body) return reply('พิมพ์แบบนี้:\nเตือน ส่งงาน 25/07/2569 16:30');
     const dueAt = parseTime(body);
     await sheet('addReminder', { text: body, dueAt });
@@ -175,7 +187,7 @@ async function handle(event) {
   }
 
   // ดูรายการ
-  if (t === 'การบ้าน' || t === 'รายการ') {
+  if (t === 'การบ้าน') {
     const r = await sheet('listReminders');
     const items = r.items || [];
     if (!items.length) return reply('ไม่มีการบ้านค้างอยู่ 🎉');
@@ -186,8 +198,8 @@ async function handle(event) {
   }
 
   // ทำเครื่องหมายเสร็จ
-  if (t.startsWith('เสร็จ')) {
-    const n = parseInt(t.replace(/\D/g, ''));
+  if (/^(เสร็จ|done)/i.test(raw)) {
+    const n = parseInt(raw.replace(/\D/g, ''));
     const r = await sheet('listReminders');
     const items = r.items || [];
     if (!n || !items[n - 1]) return reply('ไม่พบรายการนั้น\nพิมพ์ "การบ้าน" ดูเลขก่อน');
