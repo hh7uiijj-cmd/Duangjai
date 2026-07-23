@@ -8,6 +8,7 @@ const showDoneCheckbox = document.getElementById('show-done');
 const photoGrid = document.getElementById('photo-grid');
 const photoEmpty = document.getElementById('photo-empty');
 const photoInput = document.getElementById('photo-input');
+const scanInput = document.getElementById('scan-input');
 const lightbox = document.getElementById('lightbox');
 const lightboxImg = document.getElementById('lightbox-img');
 
@@ -81,6 +82,19 @@ photoInput.addEventListener('change', async () => {
   loadPhotos();
 });
 
+scanInput.addEventListener('change', async () => {
+  const file = scanInput.files[0];
+  scanInput.value = '';
+  if (!file) return;
+  const blob = await DocScanner.open(file);
+  if (!blob) return;
+  const body = new FormData();
+  body.append('photo', blob, 'scan.jpg');
+  body.append('kind', 'scan');
+  await fetch('/api/photos', { method: 'POST', body });
+  loadPhotos();
+});
+
 async function loadPhotos() {
   const res = await fetch('/api/photos');
   const items = await res.json();
@@ -91,6 +105,7 @@ async function loadPhotos() {
     div.className = 'photo-thumb';
     div.innerHTML = `
       <img src="/uploads/${p.filename}" data-full="/uploads/${p.filename}">
+      ${p.kind === 'scan' ? '<span class="scan-badge">🧾 สแกน</span>' : ''}
       <button class="del-photo" data-del-photo="${p.id}">✕</button>
     `;
     photoGrid.appendChild(div);
